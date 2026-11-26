@@ -19,14 +19,19 @@ StockSentinel.sln
 src/
   StockSentinel.Core/
     Entities/
+    Domain/
+    Services/
+    Abstractions/
   StockSentinel.Data/
     Configurations/
   StockSentinel.Api/
     Controllers/
+    Dtos/
+    Validators/
   StockSentinel.Web/
     Controllers/
-    Models/
     Views/
+    ViewModels/
 tests/
   StockSentinel.Core.Tests/
   StockSentinel.Api.Tests/
@@ -36,13 +41,14 @@ tests/
 
 | Entity | Fields |
 | --- | --- |
-| Category | `Id`, `Name` |
-| Supplier | `Id`, `Name` |
-| Product | `Id`, `Name`, `Sku`, `CategoryId` |
+| Category | `Id`, `Name`, `IsArchived` |
+| Supplier | `Id`, `Name`, `Phone`, `IsArchived` |
+| Product | `Id`, `Name`, `CategoryId`, `IsArchived` |
 | Batch | `Id`, `ProductId`, `SupplierId`, `BatchNumber`, `QuantityReceived`, `UnitCost`, `ReceivedDate`, `ExpiryDate` |
-| StockMovement | `Id`, `BatchId`, `MovementType`, `QuantityChange`, `MovementDate` |
+| StockMovement | `Id`, `BatchId`, `MovementType`, `QuantityChange`, `OccurredAtUtc`, `Note` |
 
-`UnitCost` is a decimal value. Batch and movement dates use `DateOnly`.
+`UnitCost` is a decimal value. Batch dates use `DateOnly`, while
+`StockMovement.OccurredAtUtc` is a UTC `DateTime`.
 
 Enums:
 
