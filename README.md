@@ -124,7 +124,7 @@ Conventions: plural nouns; 201 Created with a Location header on create; 400 val
 ## Roadmap
 
 - [x] Scaffold: solution, projects, entities, EF configuration, CI
-- [ ] Core rules: ExpiryPolicy, StockCalculator, LossCalculator with unit tests
+- [x] Core rules: ExpiryPolicy, StockCalculator, LossCalculator with unit tests
 - [ ] First migration, migrations applied at start-up with a clear error if the database is unreachable
 - [ ] Inventory: products, receive stock, movements, categories, suppliers, archive (API and MVC screens)
 - [ ] Expiry and loss: statuses, loss figures, dashboard, bulk write-off
