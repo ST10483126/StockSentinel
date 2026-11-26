@@ -4,8 +4,11 @@ using StockSentinel.Core.Entities;
 
 namespace StockSentinel.Data.Configurations;
 
+/// <summary>Configures batch columns, constraints, indexes, and relationships.</summary>
 public class BatchConfiguration : IEntityTypeConfiguration<Batch>
 {
+    /// <summary>Applies SQL Server precision, checks, indexes, and restrictive foreign keys for batches.</summary>
+    /// <param name="builder">The EF Core builder for the Batch entity.</param>
     public void Configure(EntityTypeBuilder<Batch> builder)
     {
         builder.HasKey(x => x.Id);

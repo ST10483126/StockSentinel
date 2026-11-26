@@ -4,8 +4,11 @@ using StockSentinel.Core.Entities;
 
 namespace StockSentinel.Data.Configurations;
 
+/// <summary>Configures movement constraints, indexes, and the batch relationship.</summary>
 public class StockMovementConfiguration : IEntityTypeConfiguration<StockMovement>
 {
+    /// <summary>Applies the primary key, nonzero quantity check, batch index, and restrictive foreign key.</summary>
+    /// <param name="builder">The EF Core builder for the StockMovement entity.</param>
     public void Configure(EntityTypeBuilder<StockMovement> builder)
     {
         builder.HasKey(x => x.Id);

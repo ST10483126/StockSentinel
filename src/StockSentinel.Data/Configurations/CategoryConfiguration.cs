@@ -4,8 +4,11 @@ using StockSentinel.Core.Entities;
 
 namespace StockSentinel.Data.Configurations;
 
+/// <summary>Configures category columns and the unique name index.</summary>
 public class CategoryConfiguration : IEntityTypeConfiguration<Category>
 {
+    /// <summary>Applies the primary key, required name, and unique name index.</summary>
+    /// <param name="builder">The EF Core builder for the Category entity.</param>
     public void Configure(EntityTypeBuilder<Category> builder)
     {
         builder.HasKey(x => x.Id);
