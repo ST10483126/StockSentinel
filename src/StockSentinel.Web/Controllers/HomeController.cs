@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using StockSentinel.Web.Models;
+using StockSentinel.Web.ViewModels;
 
 namespace StockSentinel.Web.Controllers;
 

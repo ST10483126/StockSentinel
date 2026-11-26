@@ -1,4 +1,4 @@
-namespace StockSentinel.Web.Models;
+namespace StockSentinel.Web.ViewModels;
 
 public class ErrorViewModel
 {
