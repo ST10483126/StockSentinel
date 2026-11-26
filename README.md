@@ -125,7 +125,7 @@ Conventions: plural nouns; 201 Created with a Location header on create; 400 val
 
 - [x] Scaffold: solution, projects, entities, EF configuration, CI
 - [x] Core rules: ExpiryPolicy, StockCalculator, LossCalculator with unit tests
-- [ ] First migration, migrations applied at start-up with a clear error if the database is unreachable
+- [x] First migration, migrations applied at start-up with a clear error if the database is unreachable
 - [ ] Inventory: products, receive stock, movements, categories, suppliers, archive (API and MVC screens)
 - [ ] Expiry and loss: statuses, loss figures, dashboard, bulk write-off
 - [ ] Search, filter, sort, CSV export
@@ -148,7 +148,25 @@ dotnet user-secrets set "ConnectionStrings:Default" "<SQL_SERVER_CONNECTION_STRI
   --project src/StockSentinel.Web
 ```
 
-No database migrations are created or applied in this scaffold.
+`Database:ApplyMigrationsOnStartup` controls whether each application applies
+pending EF Core migrations during startup. It is `true` in both applications'
+`appsettings.json` files. Set it to `false` in environments that should not
+apply migrations automatically, such as API tests.
+
+The initial EF Core migration is included and is applied at startup when this
+setting is enabled. If SQL Server is unreachable or migrations cannot be
+applied, the application logs a critical error and stops.
+
+## Changelog
+
+### Unreleased
+
+- Added the .NET 10 solution scaffold with Core, Data, API, MVC, test projects, and CI.
+- Added inventory entities and EF Core SQL Server configuration.
+- Added pure expiry, stock, and loss domain rules with unit tests.
+- Pinned `System.Security.Cryptography.Pkcs` to patched version `10.0.13`.
+- Added the initial database migration and configurable migration-on-startup support.
+- Documented the v1.0 target features, business rules, API, and roadmap.
 
 ## Build and Test
 
