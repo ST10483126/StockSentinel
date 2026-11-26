@@ -30,5 +30,22 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-// TODO: Apply database migrations at startup.
+if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+{
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var dbContextFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>();
+        using var dbContext = dbContextFactory.CreateDbContext();
+        dbContext.Database.Migrate();
+    }
+    catch (Exception exception)
+    {
+        app.Logger.LogCritical(
+            exception,
+            "Could not apply database migrations. Check ConnectionStrings:Default and that SQL Server is reachable.");
+        throw;
+    }
+}
+
 app.Run();
