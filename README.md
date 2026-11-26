@@ -1,25 +1,73 @@
-# StockSentinel — Retail Inventory & Expiry Tracker
+# StockSentinel
 
-A lightweight desktop application that helps small retail businesses
-and tuckshops track stock batches and flag items approaching expiry,
-reducing financial loss from unsold goods.
+StockSentinel is a .NET 10 retail inventory and expiry-tracking system.
+It provides an MVC web application and a controller-based ASP.NET Core API
+for tracking products, suppliers, stock batches, movements, and expiry risk.
 
-## Problem
-Small retailers lose thousands of Rands when stock expires on shelves
-because they can't afford expensive inventory software.
+## Technology
 
-## Features (planned)
-- Add, edit, and delete stock items
-- Track batches, suppliers, and expiry dates
-- Flag items expiring within 30 days
-- Calculate potential financial loss
-- Reports exportable to CSV
+- .NET 10 / ASP.NET Core
+- MVC web application and controller-based API
+- Entity Framework Core 10 with SQL Server
+- xUnit test projects
+- GitHub Actions CI
 
-## Tech Stack
-- C# / .NET (Windows Forms)
-- SQL Server LocalDB (dev) → SQL Server Express (later) 
-- Entity Framework Core
-- xUnit + FluentAssertions for testing
+## Solution Structure
 
-## Status
-In development — Phase 1: Foundation
+```text
+StockSentinel.sln
+src/
+  StockSentinel.Core/
+    Entities/
+  StockSentinel.Data/
+    Configurations/
+  StockSentinel.Api/
+    Controllers/
+  StockSentinel.Web/
+    Controllers/
+    Models/
+    Views/
+tests/
+  StockSentinel.Core.Tests/
+  StockSentinel.Api.Tests/
+```
+
+## Domain Model
+
+| Entity | Fields |
+| --- | --- |
+| Category | `Id`, `Name` |
+| Supplier | `Id`, `Name` |
+| Product | `Id`, `Name`, `Sku`, `CategoryId` |
+| Batch | `Id`, `ProductId`, `SupplierId`, `BatchNumber`, `QuantityReceived`, `UnitCost`, `ReceivedDate`, `ExpiryDate` |
+| StockMovement | `Id`, `BatchId`, `MovementType`, `QuantityChange`, `MovementDate` |
+
+`UnitCost` is a decimal value. Batch and movement dates use `DateOnly`.
+
+Enums:
+
+- `MovementType`: `Sale`, `WriteOff`, `Return`, `Adjustment`
+- `ExpiryStatus`: `Expired`, `ExpiringSoon`, `Ok`, `NoExpiry`
+
+## Configuration
+
+Both applications read `ConnectionStrings:Default` and support the
+`Expiry:AlertWindowDays` setting (`30` by default). Configure the SQL Server
+connection with user secrets:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:Default" "<SQL_SERVER_CONNECTION_STRING>" \
+  --project src/StockSentinel.Api
+dotnet user-secrets set "ConnectionStrings:Default" "<SQL_SERVER_CONNECTION_STRING>" \
+  --project src/StockSentinel.Web
+```
+
+No database migrations are created or applied in this scaffold.
+
+## Build and Test
+
+```bash
+dotnet restore StockSentinel.sln
+dotnet build StockSentinel.sln
+dotnet test StockSentinel.sln
+```
