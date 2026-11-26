@@ -4,6 +4,8 @@ StockSentinel is a .NET 10 retail inventory and expiry-tracking system.
 It provides an MVC web application and a controller-based ASP.NET Core API
 for tracking products, suppliers, stock batches, movements, and expiry risk.
 
+> Status: early development. The solution scaffold exists. Features, rules and API below are the v1.0 target, not current behaviour.
+
 ## Technology
 
 - .NET 10 / ASP.NET Core
@@ -24,6 +26,8 @@ src/
     Abstractions/
   StockSentinel.Data/
     Configurations/
+    AppDbContext.cs
+    Migrations/
   StockSentinel.Api/
     Controllers/
     Dtos/
@@ -32,6 +36,7 @@ src/
     Controllers/
     Views/
     ViewModels/
+    wwwroot/
 tests/
   StockSentinel.Core.Tests/
   StockSentinel.Api.Tests/
@@ -54,6 +59,81 @@ Enums:
 
 - `MovementType`: `Sale`, `WriteOff`, `Return`, `Adjustment`
 - `ExpiryStatus`: `Expired`, `ExpiringSoon`, `Ok`, `NoExpiry`
+
+## Features (v1.0 target)
+
+**Stock**
+- Products with categories and suppliers
+- Receive stock as batches: optional supplier, batch number, received date, optional expiry date, quantity, unit cost
+- Correct batches; received quantity cannot drop below what has already left the batch
+- Archive products, suppliers and categories instead of deleting them
+
+**Stock movements**
+- Record Sale, WriteOff, Return and Adjustment against a batch
+- Full history per batch; quantities are never overwritten
+- Earliest-expiry batch suggested first when selling, with override
+- Stock on hand never goes below zero
+
+**Expiry and loss**
+- Status per batch: Expired, ExpiringSoon, Ok, NoExpiry
+- Three loss figures in Rands: At risk, Expired in stock, Written off
+- Bulk write-off of expired batches, with confirmation
+- Dashboard summary of counts and Rand totals
+
+**Reports and usability**
+- Search, filter and sort
+- CSV export: stock list, expiry report, loss summary
+
+**Access (later phase)**
+- Login with two roles: Owner (everything) and Staff (receive stock, record movements, view)
+
+## Business rules
+
+- On hand per batch = QuantityReceived + sum of QuantityChange. It is calculated, never stored, and never negative.
+- Sale, WriteOff and Return movements have a negative QuantityChange. Adjustment may be positive or negative and requires a Note.
+- Expired: ExpiryDate is before today. A batch is still sellable on its expiry date.
+- ExpiringSoon: ExpiryDate is from today up to today + Expiry:AlertWindowDays (default 30), inclusive.
+- NoExpiry: ExpiryDate is empty. Never flagged.
+- Statuses are mutually exclusive, so nothing is counted twice.
+- Loss uses unit cost, not selling price:
+  - At risk = on hand x UnitCost for ExpiringSoon batches
+  - Expired in stock = on hand x UnitCost for Expired batches
+  - Written off = value of WriteOff movements in a date range
+- Delete means archive. A product with stock on hand cannot be archived until the stock is written off.
+- Money is decimal(18,2) in South African Rand; VAT is ignored. Batch dates are calendar dates with no time zone. Movement timestamps are UTC.
+- "Today" comes from TimeProvider so tests can fix the date.
+
+## REST API (planned)
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET, POST | /api/products | List (search, category, paging) or create |
+| GET, PUT, DELETE | /api/products/{id} | Read, update, or archive (409 if stock on hand) |
+| GET, POST | /api/categories, /api/suppliers | List or create |
+| PUT, DELETE | /api/categories/{id}, /api/suppliers/{id} | Update or archive |
+| GET, POST | /api/batches | List (filter by productId, status, days) or receive stock |
+| GET, PUT | /api/batches/{id} | Read or correct a batch |
+| GET, POST | /api/batches/{id}/movements | History, or record a movement |
+| GET | /api/dashboard | Summary counts and Rand totals |
+| GET | /api/reports/expiry | Expiry report |
+| GET | /api/reports/loss | At risk, expired in stock, written off |
+| GET | /api/exports/stock, /expiry, /loss | CSV downloads |
+
+Conventions: plural nouns; 201 Created with a Location header on create; 400 validation, 404 missing, 409 rule conflict; errors use Problem Details; list endpoints are paged; controllers return DTOs, never entities.
+
+## Roadmap
+
+- [x] Scaffold: solution, projects, entities, EF configuration, CI
+- [ ] Core rules: ExpiryPolicy, StockCalculator, LossCalculator with unit tests
+- [ ] First migration, migrations applied at start-up with a clear error if the database is unreachable
+- [ ] Inventory: products, receive stock, movements, categories, suppliers, archive (API and MVC screens)
+- [ ] Expiry and loss: statuses, loss figures, dashboard, bulk write-off
+- [ ] Search, filter, sort, CSV export
+- [ ] Login and roles, error logging, backup, deployment
+
+## Out of scope
+
+Point-of-sale integration, multiple shops, cloud sync, forecasting, supplier ordering, multi-currency, VAT handling.
 
 ## Configuration
 
