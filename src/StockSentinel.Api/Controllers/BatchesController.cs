@@ -30,7 +30,7 @@ public class BatchesController : ControllerBase
                 Id = b.Id,
                 ProductName = b.Product.Name,
                 SupplierName = b.Supplier != null ? b.Supplier.Name : "N/A",
-                BatchNumber = b.BatchNumber,public DateOnly? ExpiryDate { get; set; }public DateOnly? ExpiryDate { get; set; }public DateOnly? ExpiryDate { get; set; }
+                BatchNumber = b.BatchNumber,
                 QuantityReceived = b.QuantityReceived,
                 UnitCost = b.UnitCost,
                 ExpiryDate = b.ExpiryDate
