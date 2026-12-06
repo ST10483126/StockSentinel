@@ -8,6 +8,6 @@
         public string BatchNumber { get; set; } = string.Empty;
         public int QuantityReceived { get; set; }
         public decimal UnitCost { get; set; }
-        public DateOnly ExpiryDate { get; set; }
+        public DateOnly? ExpiryDate { get; set; }
     }
 }
